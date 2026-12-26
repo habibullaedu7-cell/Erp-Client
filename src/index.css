@@ -1,0 +1,23 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+@theme {
+  --font-sans: "Inter", sans-serif;
+  --color-primary: #146B45; --color-forest: #0B3D2A; --color-mint: #5BB98D; --color-soft: #E4F3EA;
+  --color-page: #F2F3F2; --color-ink: #151A18; --color-muted: #737D78; --color-line: #B8C0BC;
+}
+@layer base {
+  body { @apply bg-page text-ink font-sans text-sm; }
+  h1 { font-size: 28px; font-weight: 600; }
+  :focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+}
+@layer components {
+  .input { @apply h-11 w-full rounded-lg border border-line bg-white px-3 text-sm focus:border-primary focus:outline-none; }
+  select[multiple].input { @apply h-32 py-2; }
+  .btn { @apply inline-flex h-10 items-center justify-center gap-2 rounded-full bg-primary px-5 font-medium text-white transition hover:bg-forest; }
+  .btn-outline { @apply inline-flex h-10 items-center gap-2 rounded-full border border-primary bg-white px-4 font-medium text-primary hover:bg-soft; }
+  .card { @apply rounded-2xl border border-line bg-white p-4 shadow-xs; }
+  main .card div.flex > button:not([class]),
+  main .card div.flex > a:not([class]) {
+    @apply inline-flex h-10 items-center gap-2 rounded-full border border-primary bg-white px-4 font-medium text-primary hover:bg-soft;
+  }
+}
