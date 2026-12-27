@@ -1,22 +1,57 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Pencil, XCircle, Trash2 } from 'lucide-react';
 import Badge from '../ui/Badge';
-import ProgressBar from '../ui/ProgressBar';
-const columns = ['Pending', 'In Progress', 'On Hold', 'Submitted for Review', 'Revision Required', 'Completed', 'Cancelled'];
-export default function TaskList({ tasks }) {
-  const [q, setQ] = useState(''), [status, setStatus] = useState(''), [board, setBoard] = useState(false);
+import Modal from '../ui/Modal';
+import Form from '../ui/Form';
+import { api } from '../../services/api';
+import { run, useData } from '../../hooks/useData';
+const statuses = ['Pending', 'In Progress', 'On Hold', 'Submitted for Review', 'Revision Required', 'Completed', 'Cancelled'];
+export default function TaskList({ tasks, reload }) {
+  const [q, setQ] = useState(''), [status, setStatus] = useState('Active');
+  const [editTask, setEditTask] = useState(null), [confirmAction, setConfirmAction] = useState(null);
+  const [users] = useData('/users');
   const rows = tasks.flatMap(t => t.assignees.map(a => ({ t, a }))).filter(({ t, a }) =>
-    (!status || a.status === status) && `${t.title} ${t.priority} ${a.user.name}`.toLowerCase().includes(q.toLowerCase()));
-  const card = ({ t, a }) => <Link key={t._id + a.user._id} to={`/tasks/${t._id}`} className="card block space-y-2 hover:border-primary">
-    <div className="font-medium">{t.title}</div><div className="text-xs text-muted">{a.user.name}, {t.priority}, due {new Date(t.dueDate).toLocaleDateString()}</div>
-    <div className="flex gap-2"><Badge text={a.status} />{a.overdue && <Badge text="Overdue" />}</div><ProgressBar value={a.progress} /></Link>;
+    (status === 'All' || status === 'Completed' ? (!status || status === 'All' || a.status === status) : status === 'Active' ? ['Pending', 'In Progress'].includes(a.status) : a.status === status)
+    && `${t.title} ${a.user.name}`.toLowerCase().includes(q.toLowerCase()));
+  const act = async (action) => {
+    const id = confirmAction.id;
+    await run(async () => {
+      if (action === 'delete') await api(`/tasks/${id}`, 'DELETE');
+      else await api(`/tasks/${id}/cancel`, 'PATCH');
+      setConfirmAction(null);
+      if (reload) await reload();
+    });
+  };
   return <section className="space-y-3">
     <div className="flex flex-wrap gap-2">
       <input className="input !w-64" placeholder="Search tasks" value={q} onChange={e => setQ(e.target.value)} />
-      <select className="input !w-52" value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option>{columns.map(c => <option key={c}>{c}</option>)}</select>
-      <button className="btn-outline" onClick={() => setBoard(!board)}>{board ? 'List view' : 'Board view'}</button></div>
-    {!rows.length ? <p className="card text-muted">No tasks match.</p> : board
-      ? <div className="flex gap-4 overflow-x-auto pb-2">{columns.filter(c => rows.some(r => r.a.status === c)).map(c => <div key={c} className="w-72 shrink-0 space-y-3"><h3 className="text-base font-medium">{c}</h3>{rows.filter(r => r.a.status === c).map(card)}</div>)}</div>
-      : <div className="space-y-3">{rows.map(card)}</div>}
+      <select className="input !w-52" value={status} onChange={e => setStatus(e.target.value)}>
+        <option value="Active">Pending / In Progress</option><option value="All">All</option>{statuses.map(s => <option key={s}>{s}</option>)}
+      </select></div>
+    <div className="card overflow-x-auto"><table className="w-full min-w-[700px] text-left">
+      <thead><tr>{['Task', 'Employee', 'Due', 'Status', 'Remarks', 'Actions'].map(h => <th key={h} className="p-2">{h}</th>)}</tr></thead>
+      <tbody>{rows.map(({ t, a }) => <tr key={t._id + a.user._id} className="border-t border-line">
+        <td className="p-2"><Link className="font-medium text-primary" to={`/tasks/${t._id}`}>{t.title}</Link></td><td className="p-2">{a.user.name}</td>
+        <td className="p-2">{new Date(t.dueDate).toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', dateStyle: 'short', timeStyle: 'short' })}</td>
+        <td className="p-2"><Badge text={a.status} /> {a.overdue && <Badge text="Overdue" />}</td><td className="p-2">{a.remarks || '-'}</td>
+        <td className="p-2"><div className="flex justify-end gap-2">
+          <button aria-label={`Edit ${t.title}`} title="Edit" onClick={() => setEditTask(t)}><Pencil size={17}/></button>
+          <button aria-label={`Cancel ${t.title}`} title="Cancel" onClick={() => setConfirmAction({ id: t._id, type: 'cancel' })}><XCircle size={17}/></button>
+          <button aria-label={`Delete ${t.title}`} title="Delete" className="text-red-600" onClick={() => setConfirmAction({ id: t._id, type: 'delete' })}><Trash2 size={17}/></button>
+        </div></td></tr>)}
+        {!rows.length && <tr><td colSpan={6} className="p-2 text-muted">No tasks match.</td></tr>}</tbody></table></div>
+    <Modal open={Boolean(editTask)} onClose={() => setEditTask(null)} title="Edit task">
+      {editTask && users && <Form label="Save changes" fields={[
+        { name: 'title', text: 'Title', required: true, defaultValue: editTask.title },
+        { name: 'description', text: 'Description', defaultValue: editTask.description },
+        { name: 'assignees', text: 'Employees', checkboxDropdown: true, multiple: true, required: true, defaultValue: editTask.assignees.map(a => a.user._id), options: users.filter(u => u.role === 'Employee' && u.active).map(u => [u._id,u.name]) },
+        { name: 'dueDate', text: 'Due date', type: 'date', required: true, defaultValue: editTask.dueDate?.slice(0,10) }
+      ]} submit={async v => { await run(async () => { await api(`/tasks/${editTask._id}`, 'PUT', v); setEditTask(null); if (reload) await reload(); }); }} />}
+    </Modal>
+    <Modal open={Boolean(confirmAction)} onClose={() => setConfirmAction(null)} title={confirmAction?.type === 'delete' ? 'Delete task?' : 'Cancel task?'} danger={confirmAction?.type === 'delete'}
+      actions={<><button className="btn-outline" onClick={() => setConfirmAction(null)}>Keep</button><button className="btn" onClick={() => act(confirmAction.type)}>{confirmAction?.type === 'delete' ? 'Delete' : 'Cancel'}</button></>}>
+      <p>{confirmAction?.type === 'delete' ? 'This task and its recurring schedule will be removed permanently.' : 'This task will be cancelled.'}</p>
+    </Modal>
   </section>;
 }

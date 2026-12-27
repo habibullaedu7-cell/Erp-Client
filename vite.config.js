@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [react(), tailwind()],
   server: {
     proxy: {
-      '/api': { target: 'https://server-zeta-inky-42.vercel.app', changeOrigin: true }
+      '/api': { target: 'http://localhost:5000', changeOrigin: true }
     }
   }
 });

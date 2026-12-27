@@ -18,7 +18,7 @@ export default function EmployeeDetailsPage() {
       <p>Employee information was updated successfully.</p>
     </Modal>
     <h1 className="text-2xl font-semibold">{u.name}</h1>
-    <div className="card space-y-1 text-sm"><p>{u.employeeId}, {u.designation}, {u.department?.name}</p><p>{u.email} {u.phone}</p><p>{u.active ? 'Active' : 'Inactive'}</p>
+    <div className="card space-y-1 text-sm"><p>{u.employeeId}</p><p>{u.email}</p><p>{u.active ? 'Active' : 'Inactive'}</p>
       <div className="flex gap-4 pt-2"><Link to="edit">Edit</Link><button onClick={() => update({ active: !u.active })}>{u.active ? 'Deactivate' : 'Activate'}</button>
         <button onClick={() => { const password = prompt('New password (8+ characters)'); if (password) update({ password }); }}>Reset password</button></div></div>
     <StatCards tasks={own} /><TaskList tasks={own} /></>;

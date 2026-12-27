@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { Building2, LayoutDashboard, ListChecks, PlusSquare, UserCircle, Users } from 'lucide-react';
+import { Building2, LayoutDashboard, ListChecks, PlusSquare, Repeat, UserCircle, Users, CalendarDays } from 'lucide-react';
 import Navbar from './Navbar';
 export default function AppLayout({ user, logout }) {
   const [collapsed, setCollapsed] = useState(false), [open, setOpen] = useState(false);
   const links = user.role === 'Admin'
-    ? [['/admin', 'Dashboard', LayoutDashboard], ['/admin/employees', 'Employees', Users], ['/admin/departments', 'Departments', Building2], ['/tasks', 'All tasks', ListChecks], ['/admin/tasks/new', 'Assign task', PlusSquare], ['/profile', 'Profile', UserCircle]]
+    ? [['/admin', 'Dashboard', LayoutDashboard], ['/admin/employees', 'Employees', Users], ['/tasks', 'All tasks', ListChecks], ['/admin/tasks/new', 'Assign task', PlusSquare], ['/admin/recurring', 'Recurring tasks', Repeat], ['/admin/holidays', 'Public holidays', CalendarDays], ['/profile', 'Profile', UserCircle]]
     : [['/dashboard', 'Dashboard', LayoutDashboard], ['/tasks', 'My tasks', ListChecks], ['/profile', 'Profile', UserCircle]];
   const toggle = () => innerWidth < 1024 ? setOpen(!open) : setCollapsed(!collapsed);
   const slim = collapsed && !open;
