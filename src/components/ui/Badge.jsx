@@ -1,4 +1,7 @@
-const colors = { Completed: '#198754', Active: '#198754', Overdue: '#DC4545', Inactive: '#DC4545', Cancelled: '#DC4545',
-  Pending: '#E6A23C', 'On Hold': '#E6A23C', 'Submitted for Review': '#E6A23C', 'Revision Required': '#E6A23C', 'In Progress': '#3984C6' };
-export default ({ text }) => <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-xs font-medium">
-  <i className="size-2 rounded-full" style={{ background: colors[text] }} />{text}</span>;
+const styles = { pending: ['Pending', '#E6A23C'], in_progress: ['In progress', '#3984C6'], completed: ['Completed', '#198754'],
+  missed: ['Missed', '#DC4545'], active: ['Active', '#198754'], disabled: ['Disabled', '#DC4545'] };
+export default function Badge({ text }) {
+  const [label, color] = styles[text] || [text, '#737D78'];
+  return <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2 py-0.5 text-xs font-medium">
+    <i className="size-2 rounded-full" style={{ background: color }} />{label}</span>;
+}

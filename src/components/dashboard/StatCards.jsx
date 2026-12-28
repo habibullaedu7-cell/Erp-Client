@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom';
 import { AlertTriangle, CheckCircle2, ClipboardList, Clock, PauseCircle } from 'lucide-react';
 export default function StatCards({ tasks, employee }) {
-  const all = tasks.flatMap(t => t.assignees), n = s => all.filter(a => a.status === s).length;
+  const endOfToday = new Date().setHours(23, 59, 59, 999);
+  const all = tasks.filter(t => new Date(t.dueDate) <= endOfToday).flatMap(t => t.assignees), n = s => all.filter(a => a.status === s).length;
   const pct = v => all.length ? Math.round(v / all.length * 100) : 0;
   const done = pct(n('Completed')), doing = pct(n('In Progress'));
   const cards = [['Assignments', all.length, ClipboardList], ...(employee ? [['In progress', n('In Progress'), Clock], ['On hold', n('On Hold'), PauseCircle]] : [['Awaiting approval', n('Submitted for Review'), Clock]]), ['Completed', n('Completed'), CheckCircle2], ['Overdue', all.filter(a => a.overdue).length, AlertTriangle]];

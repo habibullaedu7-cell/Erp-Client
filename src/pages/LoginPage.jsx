@@ -8,7 +8,7 @@ export default function LoginPage({ onLogin }) {
     catch (err) { setError(err.message); setBusy(false); }
   }
   return <div className="grid min-h-screen place-items-center bg-page p-4"><form onSubmit={submit} className="card w-full max-w-sm space-y-4 !p-8">
-    <div className="font-semibold text-primary">ERP System</div><div><h1>Welcome back</h1><p className="text-muted">Sign in to your ERP workspace</p></div>
+    <div className="font-semibold text-primary">Task Manager</div><div><h1>Welcome back</h1><p className="text-muted">Sign in to your workspace</p></div>
     <label className="block font-medium">Email<input name="email" type="email" required className="input mt-1" /></label>
     <label className="block font-medium">Password<input name="password" type={show ? 'text' : 'password'} required className="input mt-1" /></label>
     <label className="flex gap-2"><input type="checkbox" checked={show} onChange={() => setShow(!show)} />Show password</label>

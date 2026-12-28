@@ -15,7 +15,11 @@ export default function TaskDetailsPage({ user }) {
   const send = async (path, method, body) => { await api(`/tasks/${id}${path}`, method, body); refresh(); };
   return <>
     <h1 className="text-2xl font-semibold">{task.title}</h1>
-    <div className="card space-y-3"><p>{task.description}</p><p className="text-sm">Due {new Date(task.dueDate).toLocaleDateString()}</p>
+    <div className="card space-y-3"><p>{task.description}</p>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="rounded-full border border-line bg-page px-2 py-0.5 text-xs capitalize">{task.type || (task.template ? 'daily' : 'once')}</span>
+        <span>Due {new Date(task.dueDate).toLocaleDateString('en-GB', { timeZone: 'Asia/Dhaka' })}</span>
+      </div>
       {task.assignees.map(a => <div key={a.user._id} className="space-y-1 text-sm">
         <div className="flex flex-wrap items-center gap-2">{a.user.name} <Badge text={a.status} /> {a.overdue && <Badge text="Overdue" />}</div>
         {a.remarks && <p>Remarks: {a.remarks}</p>}
